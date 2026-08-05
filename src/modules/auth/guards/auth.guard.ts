@@ -1,0 +1,68 @@
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { JwtService } from '@nestjs/jwt';
+import { InjectModel } from '@nestjs/mongoose';
+import { Request } from 'express';
+import { Model } from 'mongoose';
+import { User, UserDocument } from '../../user/schemas/user.schema';
+import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
+
+export interface AuthRequest extends Request {
+  user: UserDocument;
+}
+
+@Injectable()
+export class AuthGuard implements CanActivate {
+  constructor(
+    private jwtService: JwtService,
+    @InjectModel(User.name) private userModel: Model<UserDocument>,
+    private reflector: Reflector,
+  ) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    // ✅ allow public routes
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+
+    if (isPublic) return true;
+
+    const req = context.switchToHttp().getRequest<AuthRequest>();
+    const token = req.cookies?.token;
+
+    if (!token) {
+      throw new UnauthorizedException('No token');
+    }
+
+    try {
+      const decoded = this.jwtService.verify(token) as {
+        sub?: string;
+        id?: string;
+      };
+
+      const userId = decoded.sub || decoded.id;
+
+      if (!userId) {
+        throw new UnauthorizedException('Invalid token');
+      }
+
+      const user = await this.userModel.findById(userId).select('-password');
+
+      if (!user?._id) {
+        throw new UnauthorizedException('User not found');
+      }
+
+      req.user = user;
+
+      return true;
+    } catch {
+      throw new UnauthorizedException('Invalid token');
+    }
+  }
+}
