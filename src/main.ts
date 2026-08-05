@@ -10,7 +10,7 @@ async function bootstrap() {
 
   app.enableCors({
     origin: (origin, callback) => {
-      const allowed = ['http://localhost:3000'];
+      const allowed = ['http://localhost:3000', configService.get<string>('CLIENT_URL')];
       if (!origin || allowed.includes(origin)) {
         callback(null, true);
       } else {
