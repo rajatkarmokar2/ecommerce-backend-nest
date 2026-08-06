@@ -27,6 +27,6 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
     }),
   );
-  await app.listen(configService.get<number>('PORT') ?? 4000);
+  await app.listen(configService.get<number>('PORT') || 4000);
 }
 bootstrap();
