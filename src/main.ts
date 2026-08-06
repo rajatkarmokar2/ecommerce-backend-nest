@@ -9,14 +9,7 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
 
   app.enableCors({
-    origin: (origin, callback) => {
-      const allowed = ['http://localhost:3000', configService.get<string>('CLIENT_URL')];
-      if (!origin || allowed.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
-    },
+    origin: [configService.get<string>('CLIENT_URL')],
     credentials: true,
   });
   app.use(cookieParser());
@@ -27,6 +20,11 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
     }),
   );
-  await app.listen(configService.get<number>('PORT') || 4000);
+  await app.listen(configService.get<number>('PORT') || 4000, () => {
+    console.log(configService.get<string>('CLIENT_URL'));
+    console.log(
+      `Server is running on port ${configService.get<number>('PORT') || 4000}`,
+    );
+  });
 }
 bootstrap();
