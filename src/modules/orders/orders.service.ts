@@ -21,10 +21,11 @@ export class OrderService {
   ) {}
 
   async getOrders(userId: string) {
-    return this.orderModel
+    const data = await this.orderModel
       .find({ user: userId })
       .populate('items.product')
       .sort({ createdAt: -1 });
+    return { success: true, data };
   }
 
   async getOrderById(orderId: string) {
@@ -40,7 +41,7 @@ export class OrderService {
       throw new NotFoundException('Order not found');
     }
 
-    return order;
+    return { success: true, data: order };
   }
 
   async createOrder(userId: string, shippingAddress: any) {
@@ -69,7 +70,7 @@ export class OrderService {
     cart.items = [];
     await cart.save();
 
-    return order;
+    return { success: true, data: order };
   }
 
   async updateOrder({ orderId, body }) {
@@ -93,7 +94,7 @@ export class OrderService {
 
     await order.save();
 
-    return order;
+    return { success: true, data: order };
   }
 
   async deleteOrder(orderId: string) {
