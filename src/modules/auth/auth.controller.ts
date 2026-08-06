@@ -26,21 +26,9 @@ export class AuthController {
     @Body() body: LoginDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const result = await this.authService.login(body);
-
-    res.cookie('token', result.token, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
-
-    return {
-      success: true,
-      user: result.user,
-    };
+    return await this.authService.login(res, body);
   }
-  
+
   @Public()
   @Post('register')
   @UsePipes(new ValidationPipe({ whitelist: true }))
