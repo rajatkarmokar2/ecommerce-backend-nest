@@ -26,18 +26,18 @@ export class OrderController {
     return this.orderService.getOrderById(id);
   }
 
-  @Post('checkout')
+  @Post() // checkout
   createOrder(@Req() req: any, @Body() body: any) {
     return this.orderService.createOrder(req.user._id, body.shippingAddress);
   }
 
   @Patch(':id')
-  updateOrder(@Param('id') id: string, @Body() body: UpdateOrderDto) {
+  updateOrder(@Param('id') id: Types.ObjectId, @Body() body: UpdateOrderDto) {
     return this.orderService.updateOrder({ orderId: id, body });
   }
 
   @Delete(':id')
-  deleteOrder(@Param('id') id: string) {
+  deleteOrder(@Param('id') id: Types.ObjectId) {
     return this.orderService.deleteOrder(id);
   }
 }

@@ -16,3 +16,10 @@ export class Cart {
 
 export type CartDocument = HydratedDocument<Cart>;
 export const CartSchema = SchemaFactory.createForClass(Cart);
+
+CartSchema.pre('save', function () {
+  this.totalAmount = this.items.reduce(
+    (acc, item) => acc + item.price * item.quantity,
+    0,
+  );
+});

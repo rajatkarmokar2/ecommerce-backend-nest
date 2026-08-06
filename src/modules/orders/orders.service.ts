@@ -9,6 +9,8 @@ import { Order, OrderDocument } from './schemas/order.schema';
 import { Cart, CartDocument } from '../cart/schemas/cart.schema';
 import { ORDER_STATUS } from 'src/common/enums/order.enum';
 import { PAYMENT_STATUS } from 'src/common/enums/payment.enum';
+import { ShippingAddressDto } from '../payment/dto/shipping-address.dto';
+import { UpdateOrderDto } from './dto/update-order.dto';
 
 @Injectable()
 export class OrderService {
@@ -44,7 +46,10 @@ export class OrderService {
     return { success: true, data: order };
   }
 
-  async createOrder(userId: string, shippingAddress: any) {
+  async createOrder(
+    userId: Types.ObjectId,
+    shippingAddress: ShippingAddressDto,
+  ) {
     const cart = await this.cartModel.findOne({ user: userId });
 
     if (!cart || cart.items.length === 0) {
@@ -64,6 +69,7 @@ export class OrderService {
       shippingAddress,
       status: ORDER_STATUS.pending,
       paymentStatus: PAYMENT_STATUS.pending,
+      totalAmount: cart.totalAmount,
     });
 
     // clear cart after checkout
@@ -73,7 +79,13 @@ export class OrderService {
     return { success: true, data: order };
   }
 
-  async updateOrder({ orderId, body }) {
+  async updateOrder({
+    orderId,
+    body,
+  }: {
+    orderId: Types.ObjectId;
+    body: UpdateOrderDto;
+  }) {
     if (!Types.ObjectId.isValid(orderId)) {
       throw new BadRequestException('Invalid order ID');
     }
@@ -97,7 +109,7 @@ export class OrderService {
     return { success: true, data: order };
   }
 
-  async deleteOrder(orderId: string) {
+  async deleteOrder(orderId: Types.ObjectId) {
     if (!Types.ObjectId.isValid(orderId)) {
       throw new BadRequestException('Invalid order ID');
     }

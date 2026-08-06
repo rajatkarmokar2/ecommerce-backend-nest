@@ -33,7 +33,7 @@ export class CartService {
       throw new NotFoundException('Product not found');
     }
 
-    let cart = await this.cartModel.findOne({ user: userId });
+    const cart = await this.cartModel.findOne({ user: userId });
 
     if (!cart) {
       return this.cartModel.create({

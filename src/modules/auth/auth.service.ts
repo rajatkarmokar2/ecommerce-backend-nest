@@ -6,7 +6,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcryptjs';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { User, UserDocument } from '../user/schemas/user.schema';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -76,8 +76,8 @@ export class AuthService {
     };
   }
 
-  async getProfile() {
-    const data = await this.userModel.find();
+  async getProfile({ userId }: { userId: Types.ObjectId }) {
+    const data = await this.userModel.findById(userId);
     return { success: true, data };
   }
 }

@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Post,
+  Req,
   Res,
   UsePipes,
   ValidationPipe,
@@ -14,6 +15,7 @@ import { RegisterDto } from './dto/register.dto';
 import { Roles } from './decorators/roles.decorator';
 import { ROLES } from 'src/common/enums/role.enum';
 import { Public } from './decorators/public.decorator';
+import { type AuthRequest } from './guards/auth.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -38,7 +40,7 @@ export class AuthController {
 
   @Roles(ROLES.ADMIN, ROLES.USER)
   @Get('profile')
-  getProfile() {
-    return this.authService.getProfile();
+  getProfile(@Req() req: AuthRequest) {
+    return this.authService.getProfile({ userId: req.user._id });
   }
 }

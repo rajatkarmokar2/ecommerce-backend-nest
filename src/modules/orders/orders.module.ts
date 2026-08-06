@@ -14,5 +14,6 @@ import { MongooseModule } from '@nestjs/mongoose';
   ],
   controllers: [OrderController],
   providers: [OrderService],
+  exports: [OrderService],
 })
 export class OrdersModule {}
