@@ -18,6 +18,10 @@ export class RolesGuard implements CanActivate {
       context.getClass(),
     ]);
 
+    if (!allowedRoles || allowedRoles.length === 0) {
+      return true;
+    }
+
     const req = context.switchToHttp().getRequest<AuthRequest>();
     const user = req.user;
     
@@ -25,10 +29,6 @@ export class RolesGuard implements CanActivate {
       throw new ForbiddenException('No role assigned');
     }
     
-    if (!allowedRoles || allowedRoles.length === 0) {
-      return true;
-    }
-
     const hasRole = allowedRoles.includes(user.role);
 
     if (!hasRole) {
