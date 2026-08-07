@@ -12,8 +12,7 @@ import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { CookieOptions, Response } from 'express';
 import { ConfigService } from '@nestjs/config';
-
-const COOKIE_TOKEN_KEY = 'TOKEN';
+import { COOKIE_TOKEN_KEY } from 'src/common/constants/key.constant';
 
 @Injectable()
 export class AuthService {
@@ -89,8 +88,8 @@ export class AuthService {
   async logout(res: Response, userId: Types.ObjectId) {
     const data = await this.userModel.findById(userId);
 
-    res.clearCookie(COOKIE_TOKEN_KEY, this.cookieOptions);
+    if (data) res.clearCookie(COOKIE_TOKEN_KEY, this.cookieOptions);
 
-    return { success: true, data };
+    return { success: true, message: "Logged out successfully'" };
   }
 }

@@ -11,6 +11,7 @@ import { Request } from 'express';
 import { Model } from 'mongoose';
 import { User, UserDocument } from '../../user/schemas/user.schema';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
+import { COOKIE_TOKEN_KEY } from 'src/common/constants/key.constant';
 
 export interface AuthRequest extends Request {
   user: UserDocument;
@@ -34,7 +35,7 @@ export class AuthGuard implements CanActivate {
     if (isPublic) return true;
 
     const req = context.switchToHttp().getRequest<AuthRequest>();
-    const token = req.cookies?.token;
+    const token = req.cookies?.[COOKIE_TOKEN_KEY];
 
     if (!token) {
       throw new UnauthorizedException('No token');
