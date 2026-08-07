@@ -43,4 +43,9 @@ export class AuthController {
   getProfile(@Req() req: AuthRequest) {
     return this.authService.getProfile({ userId: req.user._id });
   }
+
+  @Post('logout')
+  logout(@Req() req: AuthRequest, @Res({ passthrough: true }) res: Response) {
+    return this.authService.logout(res, req.user._id);
+  }
 }

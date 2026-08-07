@@ -10,16 +10,31 @@ import { Model, Types } from 'mongoose';
 import { User, UserDocument } from '../user/schemas/user.schema';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
-import { Response } from 'express';
+import { CookieOptions, Response } from 'express';
 import { ConfigService } from '@nestjs/config';
+
+const COOKIE_TOKEN_KEY = 'TOKEN';
 
 @Injectable()
 export class AuthService {
+  private readonly isProduction: boolean;
+  private readonly cookieOptions: CookieOptions;
+
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     private readonly jwtService: JwtService,
     private configService: ConfigService,
-  ) {}
+  ) {
+    this.isProduction =
+      this.configService.get<string>('NODE_ENV') === 'production';
+
+    this.cookieOptions = {
+      httpOnly: true,
+      secure: this.isProduction,
+      sameSite: this.isProduction ? 'none' : 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    };
+  }
 
   async register(body: RegisterDto) {
     const existingUser = await this.userModel.findOne({ email: body.email });
@@ -58,17 +73,7 @@ export class AuthService {
 
     const { password, ...safeUser } = user.toObject();
 
-    const isProduction =
-      this.configService.get<string>('NODE_ENV') === 'production';
-
-    res.cookie('token', token, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: isProduction ? 'none' : 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      // path: '/',
-      // domain: isProduction ? '.onrender.com' : undefined,
-    });
+    res.cookie(COOKIE_TOKEN_KEY, token, this.cookieOptions);
 
     return {
       success: true,
@@ -78,6 +83,14 @@ export class AuthService {
 
   async getProfile({ userId }: { userId: Types.ObjectId }) {
     const data = await this.userModel.findById(userId);
+    return { success: true, data };
+  }
+
+  async logout(res: Response, userId: Types.ObjectId) {
+    const data = await this.userModel.findById(userId);
+
+    res.clearCookie(COOKIE_TOKEN_KEY, this.cookieOptions);
+
     return { success: true, data };
   }
 }
