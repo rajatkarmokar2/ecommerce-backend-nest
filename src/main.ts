@@ -5,6 +5,7 @@ import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as express from 'express';
+import * as fs from 'fs';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -31,15 +32,20 @@ async function bootstrap() {
     // .addBearerAuth()
     .build();
 
-  const document = SwaggerModule.createDocument(app, config);
+  const document = SwaggerModule.createDocument(app, config, {
+    operationIdFactory: (_, methodKey) => methodKey,
+  });
 
   SwaggerModule.setup('api/v1/docs', app, document);
 
+  fs.writeFileSync('./swagger.json', JSON.stringify(document, null, 2));
+
+  app.getHttpAdapter().get('/swagger.json', (_req, res) => {
+    res.json(document);
+  });
+
   await app.listen(configService.get<number>('PORT') || 4000, () => {
-    console.log(configService.get<string>('CLIENT_URL'));
-    console.log(
-      `Server is running on port ${configService.get<number>('PORT') || 4000}`,
-    );
+    console.log(`Server running`);
   });
 }
 bootstrap();
