@@ -20,6 +20,7 @@ import { ROLES } from 'src/common/enums/role.enum';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { multerOptions } from 'src/config/multer.config';
 import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
+import { Public } from '../auth/decorators/public.decorator';
 
 @ApiTags('Products')
 @Controller('products')
@@ -33,6 +34,7 @@ export class ProductsController {
     return this.productsService.create(body);
   }
 
+  @Public()
   @Get()
   getProducts(@Query() query: ProductQueryDto) {
     return this.productsService.findAll(
@@ -42,7 +44,7 @@ export class ProductsController {
     );
   }
 
-  @Roles(ROLES.ADMIN)
+  @Public()
   @Get(':id')
   getProductById(@Param('id') id: string) {
     return this.productsService.findOne(id);
@@ -60,6 +62,7 @@ export class ProductsController {
     return this.productsService.remove(id);
   }
 
+  @Roles(ROLES.ADMIN)
   @Post('upload')
   @ApiConsumes('multipart/form-data')
   @ApiBody({
