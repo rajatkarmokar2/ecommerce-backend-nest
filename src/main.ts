@@ -12,7 +12,7 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
 
   app.enableCors({
-    origin: [configService.get<string>('CLIENT_URL')],
+    origin: ['http://localhost:3000', configService.get<string>('CLIENT_URL')],
     credentials: true,
   });
   app.use(cookieParser());
