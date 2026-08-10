@@ -12,9 +12,16 @@ import { Model } from 'mongoose';
 import { User, UserDocument } from '../../user/schemas/user.schema';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { COOKIE_TOKEN_KEY } from 'src/common/constants/key.constant';
+import { ConfigService } from '@nestjs/config';
 
 export interface AuthRequest extends Request {
   user: UserDocument;
+}
+
+export interface JwtPayload {
+  _id: string;
+  email: string;
+  role: string;
 }
 
 @Injectable()
@@ -23,6 +30,7 @@ export class AuthGuard implements CanActivate {
     private jwtService: JwtService,
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     private reflector: Reflector,
+    private configService: ConfigService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -42,15 +50,14 @@ export class AuthGuard implements CanActivate {
     }
 
     try {
-      const decoded = this.jwtService.verify(token) as {
-        sub?: string;
-        id?: string;
-      };
+      const decoded = this.jwtService.verify<JwtPayload>(token, {
+        secret: this.configService.get('JWT_SECRET'),
+      });
 
-      const userId = decoded.sub || decoded.id;
+      const userId = decoded._id;
 
       if (!userId) {
-        throw new UnauthorizedException('Invalid token');
+        throw new UnauthorizedException('Token expired or invalid');
       }
 
       const user = await this.userModel.findById(userId).select('-password');
@@ -63,7 +70,7 @@ export class AuthGuard implements CanActivate {
 
       return true;
     } catch {
-      throw new UnauthorizedException('Invalid token');
+      throw new UnauthorizedException('Token expired or invalid');
     }
   }
 }

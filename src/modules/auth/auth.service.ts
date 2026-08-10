@@ -13,6 +13,7 @@ import { RegisterDto } from './dto/register.dto';
 import { CookieOptions, Response } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { COOKIE_TOKEN_KEY } from 'src/common/constants/key.constant';
+import { JwtPayload } from './guards/auth.guard';
 
 @Injectable()
 export class AuthService {
@@ -31,7 +32,7 @@ export class AuthService {
       httpOnly: true,
       secure: this.isProduction,
       sameSite: this.isProduction ? 'none' : 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
+      path: '/', // 🔥 important
     };
   }
 
@@ -67,16 +68,23 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password');
     }
 
-    const payload = { sub: user._id, email: user.email, role: user.role };
+    const payload: JwtPayload = {
+      _id: user._id.toString(),
+      email: user.email,
+      role: user.role,
+    };
     const token = this.jwtService.sign(payload);
 
     const { password, ...safeUser } = user.toObject();
 
-    res.cookie(COOKIE_TOKEN_KEY, token, this.cookieOptions);
+    res.cookie(COOKIE_TOKEN_KEY, token, {
+      ...this.cookieOptions,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
 
     return {
       success: true,
-      user: safeUser,
+      data: safeUser,
     };
   }
 
@@ -86,10 +94,8 @@ export class AuthService {
   }
 
   async logout(res: Response, userId: Types.ObjectId) {
-    const data = await this.userModel.findById(userId);
+    res.clearCookie(COOKIE_TOKEN_KEY, this.cookieOptions);
 
-    if (data) res.clearCookie(COOKIE_TOKEN_KEY, this.cookieOptions);
-
-    return { success: true, message: "Logged out successfully'" };
+    return { success: true, message: 'Logged out successfully' };
   }
 }
