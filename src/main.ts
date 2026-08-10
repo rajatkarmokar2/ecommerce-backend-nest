@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
+import bodyParser from 'body-parser';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as express from 'express';
 import * as fs from 'fs';
@@ -11,6 +12,10 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
 
+  app.use(
+    '/api/v1/payment/webhook',
+    bodyParser.raw({ type: 'application/json' }),
+  );
   app.enableCors({
     origin: ['http://localhost:3000', configService.get<string>('CLIENT_URL')],
     credentials: true,

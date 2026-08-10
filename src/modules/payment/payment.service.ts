@@ -1,11 +1,17 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { Types } from 'mongoose';
 import { ConfigService } from '@nestjs/config';
-import { Stripe } from 'node_modules/stripe/esm/stripe.esm.node';
+import Stripe, { MetadataParam } from 'stripe';
 import { CartService } from '../cart/cart.service';
 import { OrderService } from '../orders/orders.service';
 import { ApprovePaymentDto } from './dto/approve.dto';
 import { ShippingAddressDto } from './dto/shipping-address.dto';
+
+interface StripeMetadata extends MetadataParam {
+  cartId: string;
+  userId: string;
+  shippingAddress: string;
+}
 
 @Injectable()
 export class PaymentService {
@@ -64,8 +70,9 @@ export class PaymentService {
       cancel_url: `${clientUrl}${this.configService.get('CLIENT_CANCEL_URL')}`,
       metadata: {
         cartId: cart._id.toString(),
+        userId: userId.toString(),
         shippingAddress: JSON.stringify(shippingAddress),
-      },
+      } as StripeMetadata,
     });
 
     console.log('Stripe Checkout Session:', session);
@@ -77,19 +84,32 @@ export class PaymentService {
     };
   }
 
-  async webhook(req: Request, body: any) {
-    const sig = req.headers['stripe-signature'];
+  async webhook(req: Request, rawBody: Buffer) {
+    const sig = req.headers['stripe-signature'] as string;
 
-    // const event = this.stripe.webhooks.constructEvent(
-    //   body,
-    //   sig,
-    //   this.configService.get('STRIPE_WEBHOOK_SECRET'),
-    // );
+    let event: Stripe.Event;
 
-    // if (event.type === 'checkout.session.completed') {
-    //   const session = event.data.object as Stripe.Checkout.Session;
+    event = this.stripe.webhooks.constructEvent(
+      rawBody,
+      sig,
+      this.configService.get('STRIPE_WEBHOOK_SECRET') ?? '',
+    );
 
-    // }
+    if (event.type === 'checkout.session.completed') {
+      const session = event.data.object as Stripe.Checkout.Session;
+
+      console.log('webhook ', session.metadata);
+
+      const metadata = {
+        userId: new Types.ObjectId(session.metadata?.userId),
+        shippingAddress: JSON.parse(session.metadata?.shippingAddress ?? '{}'),
+      };
+
+      await this.orderService.createOrder(
+        metadata.userId,
+        metadata.shippingAddress,
+      );
+    }
     return { received: true };
   }
 

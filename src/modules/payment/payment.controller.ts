@@ -29,6 +29,9 @@ export class PaymentController {
     @Req() req: AuthRequest,
     @Body() body: ApprovePaymentDto,
   ) {
-    return await this.paymentService.approvePayment(req.user._id, body);
+    return await this.paymentService.approvePayment(
+      req.user._id,
+      body,
+    );
   }
 }
