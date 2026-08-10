@@ -34,18 +34,15 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    // ✅ allow public routes
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
     ]);
-
-    if (isPublic) return true;
-
     const req = context.switchToHttp().getRequest<AuthRequest>();
     const token = req.cookies?.[COOKIE_TOKEN_KEY];
 
     if (!token) {
+      if (isPublic) return true;
       throw new UnauthorizedException('No token');
     }
 
