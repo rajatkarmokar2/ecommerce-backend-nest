@@ -1,1 +1,1 @@
-export const COOKIE_TOKEN_KEY = 'TOKEN';
+export const COOKIE_TOKEN_KEY = 'token';
