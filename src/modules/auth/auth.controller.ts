@@ -15,7 +15,8 @@ import { RegisterDto } from './dto/register.dto';
 import { Roles } from './decorators/roles.decorator';
 import { ROLES } from 'src/common/enums/role.enum';
 import { Public } from './decorators/public.decorator';
-import { type AuthRequest } from './guards/auth.guard';
+import { type AuthRequest } from '../../common/guards/auth.guard';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
@@ -23,6 +24,7 @@ export class AuthController {
 
   @Public()
   @Post('login')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @UsePipes(new ValidationPipe({ whitelist: true }))
   async login(
     @Body() body: LoginDto,
@@ -33,6 +35,7 @@ export class AuthController {
 
   @Public()
   @Post('register')
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @UsePipes(new ValidationPipe({ whitelist: true }))
   register(@Body() body: RegisterDto) {
     return this.authService.register(body);

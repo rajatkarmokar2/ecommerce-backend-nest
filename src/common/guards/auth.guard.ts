@@ -9,8 +9,8 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import { Request } from 'express';
 import { Model } from 'mongoose';
-import { User, UserDocument } from '../../user/schemas/user.schema';
-import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
+import { User, UserDocument } from '../../modules/user/schemas/user.schema';
+import { IS_PUBLIC_KEY } from '../../modules/auth/decorators/public.decorator';
 import { COOKIE_TOKEN_KEY } from 'src/common/constants/key.constant';
 import { ConfigService } from '@nestjs/config';
 

@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { CartService } from './cart.service';
 import { AddToCartDto } from './dto/add-to-cart.dto';
-import { type AuthRequest } from '../auth/guards/auth.guard';
+import { type AuthRequest } from '../../common/guards/auth.guard';
 
 @Controller('cart')
 export class CartController {

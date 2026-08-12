@@ -6,9 +6,9 @@ import { User, userSchema } from '../user/schemas/user.schema';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { APP_GUARD } from '@nestjs/core';
-import { RolesGuard } from './guards/roles.guard';
+import { RolesGuard } from '../../common/guards/roles.guard';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { AuthGuard } from './guards/auth.guard';
+import { AuthGuard } from '../../common/guards/auth.guard';
 
 @Module({
   imports: [

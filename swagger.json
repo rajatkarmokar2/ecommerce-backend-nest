@@ -311,7 +311,7 @@
             "required": true,
             "in": "query",
             "schema": {
-              "example": "search term",
+              "example": "iphone",
               "type": "string"
             }
           }

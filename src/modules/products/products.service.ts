@@ -6,7 +6,8 @@ import { Product, ProductDocument } from './schemas/product.schema';
 @Injectable()
 export class ProductsService {
   constructor(
-    @InjectModel(Product.name) private readonly productModel: Model<ProductDocument>,
+    @InjectModel(Product.name)
+    private readonly productModel: Model<ProductDocument>,
   ) {}
 
   async create(product: Partial<Product>) {
@@ -14,16 +15,12 @@ export class ProductsService {
     return { success: true, data };
   }
 
-  async findAll(page = '1', limit = '10', search = '') {
-    const pageNumber = Number(page) || 1;
-    const limitNumber = Number(limit) || 10;
-    const searchTerm = String(search).trim();
-
-    const query = searchTerm
+  async findAll(page: number, limit: number, search: string) {
+    const query = search
       ? {
           $or: [
-            { name: { $regex: searchTerm, $options: 'i' } },
-            { description: { $regex: searchTerm, $options: 'i' } },
+            { name: { $regex: search, $options: 'i' } },
+            { description: { $regex: search, $options: 'i' } },
           ],
         }
       : {};
@@ -31,18 +28,18 @@ export class ProductsService {
     const [data, total] = await Promise.all([
       this.productModel
         .find(query)
-        .skip((pageNumber - 1) * limitNumber)
-        .limit(limitNumber)
+        .skip((page - 1) * limit)
+        .limit(limit)
         .exec(),
       this.productModel.countDocuments(query),
     ]);
 
     return {
       success: true,
-      page: pageNumber,
-      limit: limitNumber,
+      page,
+      limit,
       total,
-      totalPages: Math.ceil(total / limitNumber),
+      totalPages: Math.ceil(total / limit),
       data,
     };
   }

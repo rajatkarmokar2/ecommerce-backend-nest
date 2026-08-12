@@ -4,21 +4,18 @@ import { ApiProperty } from 'node_modules/@nestjs/swagger/dist/decorators/api-pr
 
 export class ProductQueryDto {
   @ApiProperty({ example: 1 })
-  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  page?: number;
+  page!: number;
 
   @ApiProperty({ example: 10 })
-  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  limit?: number;
+  limit!: number;
 
-  @ApiProperty({ example: 'search term' })
-  @IsOptional()
+  @ApiProperty({ example: 'iphone' })
   @IsString()
-  search?: string;
+  search!: string;
 }

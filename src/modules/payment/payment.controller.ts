@@ -1,14 +1,23 @@
-import { Body, Controller, Post, RawBody, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Post,
+  RawBody,
+  Req,
+  UseInterceptors,
+} from '@nestjs/common';
 import { PaymentService } from './payment.service';
-import { type AuthRequest } from '../auth/guards/auth.guard';
+import { type AuthRequest } from '../../common/guards/auth.guard';
 import { ApprovePaymentDto } from './dto/approve.dto';
 import { ShippingAddressDto } from './dto/shipping-address.dto';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('payment')
 export class PaymentController {
   constructor(private readonly paymentService: PaymentService) {}
 
   @Post('checkout')
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   async checkout(
     @Req() req: AuthRequest,
     @Body() body: { shippingAddress: ShippingAddressDto },
@@ -29,9 +38,6 @@ export class PaymentController {
     @Req() req: AuthRequest,
     @Body() body: ApprovePaymentDto,
   ) {
-    return await this.paymentService.approvePayment(
-      req.user._id,
-      body,
-    );
+    return await this.paymentService.approvePayment(req.user._id, body);
   }
 }

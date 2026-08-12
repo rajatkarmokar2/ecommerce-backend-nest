@@ -6,7 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { ROLES_KEY } from '../decorators/roles.decorator';
+import { ROLES_KEY } from '../../modules/auth/decorators/roles.decorator';
 import { AuthRequest } from './auth.guard';
 import { ROLES } from 'src/common/enums/role.enum';
 

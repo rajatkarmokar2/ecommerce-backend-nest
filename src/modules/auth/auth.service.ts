@@ -13,7 +13,7 @@ import { RegisterDto } from './dto/register.dto';
 import { CookieOptions, Response } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { COOKIE_TOKEN_KEY } from 'src/common/constants/key.constant';
-import { JwtPayload } from './guards/auth.guard';
+import { JwtPayload } from '../../common/guards/auth.guard';
 
 @Injectable()
 export class AuthService {

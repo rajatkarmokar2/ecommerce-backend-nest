@@ -21,6 +21,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { multerOptions } from 'src/config/multer.config';
 import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { Public } from '../auth/decorators/public.decorator';
+import { ParseObjectIdPipe } from 'src/common/pipes/parse-object-id.pipe';
 
 @ApiTags('Products')
 @Controller('products')
@@ -37,28 +38,27 @@ export class ProductsController {
   @Public()
   @Get()
   getProducts(@Query() query: ProductQueryDto) {
-    return this.productsService.findAll(
-      String(query.page ?? 1),
-      String(query.limit ?? 10),
-      query.search ?? '',
-    );
+    return this.productsService.findAll(query.page, query.limit, query.search);
   }
-
+  
   @Public()
   @Get(':id')
-  getProductById(@Param('id') id: string) {
+  getProductById(@Param('id', ParseObjectIdPipe) id: string) {
     return this.productsService.findOne(id);
   }
 
   @Roles(ROLES.ADMIN)
   @Patch(':id')
-  updateProduct(@Param('id') id: string, @Body() body: UpdateProductDto) {
+  updateProduct(
+    @Param('id', ParseObjectIdPipe) id: string,
+    @Body() body: UpdateProductDto,
+  ) {
     return this.productsService.update(id, body);
   }
 
   @Roles(ROLES.ADMIN)
   @Delete(':id')
-  deleteProduct(@Param('id') id: string) {
+  deleteProduct(@Param('id', ParseObjectIdPipe) id: string) {
     return this.productsService.remove(id);
   }
 
