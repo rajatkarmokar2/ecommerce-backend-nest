@@ -8,7 +8,6 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as express from 'express';
 import * as fs from 'fs';
 import { LoggingInterceptor } from './common/interceptors/logging/logging.interceptor';
-import { ResponseInterceptor } from './common/interceptors/response/response.interceptor';
 import { RetryTimeoutInterceptor } from './common/interceptors/timeout/retry.interceptor';
 import helmet from 'helmet';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
@@ -60,7 +59,7 @@ async function bootstrap() {
   );
   app.useGlobalInterceptors(
     new LoggingInterceptor(),
-    new ResponseInterceptor(),
+    // new ResponseInterceptor(),
     new RetryTimeoutInterceptor(),
   );
   app.useGlobalFilters(new HttpExceptionFilter());
