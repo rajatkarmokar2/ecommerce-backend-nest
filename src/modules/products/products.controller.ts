@@ -38,7 +38,7 @@ export class ProductsController {
   @Public()
   @Get()
   getProducts(@Query() query: ProductQueryDto) {
-    return this.productsService.findAll(query.page, query.limit, query.search);
+    return this.productsService.findAll(query);
   }
   
   @Public()
