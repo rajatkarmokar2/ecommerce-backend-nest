@@ -3,8 +3,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { Cart } from './schemas/cart.schema';
-import { Product } from '../products/schemas/product.schema';
+import { Cart } from '../../schemas/cart.schema';
+import { Product } from '../../schemas/product.schema';
 import { AddToCartDto } from './dto/add-to-cart.dto';
 
 @Injectable()

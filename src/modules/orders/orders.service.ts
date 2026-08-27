@@ -5,12 +5,12 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { Order, OrderDocument } from './schemas/order.schema';
-import { Cart, CartDocument } from '../cart/schemas/cart.schema';
+import { Order, OrderDocument } from '../../schemas/order.schema';
 import { ORDER_STATUS } from 'src/common/enums/order.enum';
 import { PAYMENT_STATUS } from 'src/common/enums/payment.enum';
 import { ShippingAddressDto } from '../payment/dto/shipping-address.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
+import { Cart, CartDocument } from 'src/schemas/cart.schema';
 
 @Injectable()
 export class OrderService {

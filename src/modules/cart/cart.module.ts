@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Product, ProductSchema } from '../products/schemas/product.schema';
-import { Cart, CartSchema } from './schemas/cart.schema';
+import { Product, ProductSchema } from '../../schemas/product.schema';
+import { Cart, CartSchema } from '../../schemas/cart.schema';
 import { CartController } from './cart.controller';
 import { CartService } from './cart.service';
 

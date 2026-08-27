@@ -583,6 +583,88 @@
           "Payment"
         ]
       }
+    },
+    "/api/v1/wishlist": {
+      "get": {
+        "operationId": "getWishlist",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Wishlist"
+        ]
+      },
+      "post": {
+        "operationId": "addToWishlist",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Wishlist"
+        ]
+      },
+      "delete": {
+        "operationId": "clearWishlist",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Wishlist"
+        ]
+      }
+    },
+    "/api/v1/wishlist/{productId}": {
+      "delete": {
+        "operationId": "removeFromWishlist",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Wishlist"
+        ]
+      },
+      "get": {
+        "operationId": "isInWishlist",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Wishlist"
+        ]
+      }
     }
   },
   "info": {

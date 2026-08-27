@@ -11,6 +11,7 @@ import { PaymentModule } from './modules/payment/payment.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { RequestIdMiddleware } from './common/middlewares/request-id.middleware';
+import { WishlistModule } from './modules/wishlist/wishlist.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { RequestIdMiddleware } from './common/middlewares/request-id.middleware'
     ProductsModule,
     OrdersModule,
     PaymentModule,
+    WishlistModule,
   ],
   providers: [
     {
